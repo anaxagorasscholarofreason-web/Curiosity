@@ -222,6 +222,18 @@
         .chk span {
             flex: 1
         }
+
+        .step-row .step-num {
+            flex: 0 0 28px;
+            color: var(--signal);
+            font-size: .85rem;
+            font-weight: 700;
+            text-align: center
+        }
+        .step-row .step-text {
+            flex: 1;
+            line-height: 1.45
+        }
         
         .grid {
             display: grid;
@@ -1162,9 +1174,9 @@ function viewKit(m){
  ${clockUI(m,false)}
  
  <h2>Steps</h2>
- ${m.checklist.length?`<div class="progress-meta"><span>Progress</span><strong>${m.checklist.filter(c=>c.done).length} / ${m.checklist.length}</strong></div><div class="pbar mission-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${m.checklist.length}" aria-valuenow="${m.checklist.filter(c=>c.done).length}"><i style="width:${Math.round(m.checklist.filter(c=>c.done).length/m.checklist.length*100)}%"></i></div>`:''}
- ${m.checklist.map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Done"><span>${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
- <div class="row"><input type="text" id="step" placeholder="Add a step" aria-label="New step"><button class="ghost" data-a="addstep">Add</button></div>
+ ${m.checklist.length?(()=>{const done=m.checklist.filter(c=>c.done).length,pct=Math.round(done/m.checklist.length*100);return `<div class="progress-meta"><span>Progress</span><strong>${done} / ${m.checklist.length} · ${pct}%</strong></div><div class="pbar mission-progress" role="progressbar" aria-label="Mission steps completed" aria-valuemin="0" aria-valuemax="${m.checklist.length}" aria-valuenow="${done}" aria-valuetext="${pct}% complete"><i style="width:${pct}%"></i></div>`})():''}
+ ${m.checklist.map((c,i)=>`<div class="chk step-row ${c.done?'done':''}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Step ${i+1} done"><span class="step-text">${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove step ${i+1}">✕</button></div>`).join('')}
+ placeholder="Add a step" aria-label="New step"><button class="ghost" data-a="addstep">Add</button></div>
  ${roadmapUI(m)}<h2>Materials</h2>
  ${(m.materials||[]).map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" data-a="tickmat" data-c="${c.id}" ${c.done?'checked':''} aria-label="Got it"><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
  <div class="row"><input type="text" id="mat" placeholder="Something you need" aria-label="New material"><button class="ghost" data-a="addmat">Add</button></div>
