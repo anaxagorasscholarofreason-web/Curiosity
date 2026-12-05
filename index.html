@@ -1215,6 +1215,11 @@ function render(){
  const oldProgressWidth=progressBefore?getComputedStyle(progressBefore).width:null;
  const m=S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]();
  document.getElementById('main').innerHTML=m;
+ if(S.stepUnlocked){
+  const row=[...document.querySelectorAll('.step-row')].find(el=>el.querySelector('[data-c]')?.dataset.c===S.stepUnlocked);
+  if(row&&!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{transform:'scale(1)'},{transform:'scale(1.02)',offset:.4},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});
+  S.stepUnlocked=null;
+ }
  const progressAfter=document.querySelector('.mission-progress i');
  if(oldProgressWidth&&progressAfter&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const targetWidth=progressAfter.style.width;
@@ -1356,7 +1361,7 @@ document.addEventListener('click',async e=>{
  else if(a==='close')S.openId=null;
  else if(a==='timer'){if(m.timerStart){m.timerMs+=Date.now()-m.timerStart;m.timerStart=null}else m.timerStart=Date.now();await save(m)}
  else if(a==='reset'){m.timerMs=0;m.timerStart=null;await save(m)}
- else if(a==='tick'){const c=m.checklist.find(c=>c.id===t.dataset.c);c.done=!c.done;await save(m)}
+ else if(a==='tick'){const c=m.checklist.find(c=>c.id===t.dataset.c);c.done=!c.done;S.stepUnlocked=c.done?c.id:null;await save(m)}
  else if(a==='rmstep'){m.checklist=m.checklist.filter(c=>c.id!==t.dataset.c);await save(m)}
  else if(a==='addstep'){const el=document.getElementById('step'),v=el.value.trim();if(!v)return;m.checklist.push({id:uid(),text:v,done:false});m.notes=document.getElementById('notes').value;await save(m)}
  else if(a==='finish'){m.notes=document.getElementById('notes').value;await save(m);S.finishId=m.id}
