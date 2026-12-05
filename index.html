@@ -222,7 +222,31 @@
         .chk span {
             flex: 1
         }
+
+        .step-row .step-num {
+            flex: 0 0 28px;
+            color: var(--signal);
+            font-size: .85rem;
+            font-weight: 700;
+            text-align: center
+        }
+        .step-row .step-text {
+            flex: 1;
+            line-height: 1.45
+        }
         
+        .kit { margin:20px 0 }
+        .kit-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px }
+        .kit-heading h2 { margin:0 }
+        .kit-heading p { color:var(--muted); margin:4px 0 0; font-size:.9rem }
+        .kit-heading > span { color:var(--accent-text); font-size:1.4rem }
+        .kit-list { background:var(--ink2); border:1px solid var(--line); border-radius:var(--r); padding:4px 12px; margin-bottom:10px }
+        .kit-item { display:flex; align-items:center; gap:10px; min-height:46px; border-bottom:1px solid var(--line) }
+        .kit-item:last-child { border-bottom:0 }
+        .kit-item > span:nth-child(2) { flex:1 }
+        .kit-bullet { width:9px; height:9px; border-radius:50%; background:var(--accent); opacity:.8 }
+        .kit-empty { color:var(--muted); margin:12px 0; font-size:.92rem }
+        .kit .row { margin:10px 0 0 }
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -622,7 +646,11 @@
             height: 100%;
             background: var(--signal);
             border-radius: 99px;
-            transition: width .5s linear
+            transition: width .8s cubic-bezier(.22,1,.36,1)
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .pbar i { transition: none }
         }
         
         .dots {
@@ -957,6 +985,21 @@
             line-height: 1.5
         }
         
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: .85rem;
+            margin: 2px 0 6px
+        }
+        .mission-progress {
+            margin: 0 0 10px;
+            width: 100%;
+            height: 8px
+        }
+        .mission-progress i {
+            background: var(--accent)
+        }
         ol.rm li {
             margin-bottom: 6px
         }
@@ -1147,14 +1190,12 @@ function viewKit(m){
  ${clockUI(m,false)}
  
  <h2>Steps</h2>
- ${m.checklist.map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Done"><span>${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
+ ${m.checklist.length?(()=>{const done=m.checklist.filter(c=>c.done).length,pct=Math.round(done/m.checklist.length*100),mood=pct===100?"You made it!":done===0?"Ready when you are.":pct<35?"A lovely start.":pct<70?"You’re finding your rhythm.":"Look how far you’ve explored.";return `<div class="progress-meta"><span>${mood}</span><strong>${done} / ${m.checklist.length} · ${pct}%</strong></div><div class="pbar mission-progress" role="progressbar" aria-label="Mission steps completed" aria-valuemin="0" aria-valuemax="${m.checklist.length}" aria-valuenow="${done}" aria-valuetext="${mood} ${pct}% complete"><i style="width:${pct}%"></i></div>`})():''}
+ ${m.checklist.map((c,i)=>`<div class="chk step-row ${c.done?'done':''}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Step ${i+1} done"><span class="step-text">${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove step ${i+1}">✕</button></div>`).join('')}
  <div class="row"><input type="text" id="step" placeholder="Add a step" aria-label="New step"><button class="ghost" data-a="addstep">Add</button></div>
- ${roadmapUI(m)}<h2>Materials</h2>
- ${(m.materials||[]).map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" data-a="tickmat" data-c="${c.id}" ${c.done?'checked':''} aria-label="Got it"><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
- <div class="row"><input type="text" id="mat" placeholder="Something you need" aria-label="New material"><button class="ghost" data-a="addmat">Add</button></div>
- 
- 
- 
+ ${roadmapUI(m)}<section class="kit"><div class="kit-heading"><div><h2>Your kit</h2><p>Gather what helps you explore. Add or remove things anytime.</p></div><span aria-hidden="true">✦</span></div><div class="kit-list">${(m.materials||[]).map(c=>`<div class="kit-item"><span class="kit-bullet" aria-hidden="true"></span><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove ${esc(c.text)}">✕</button></div>`).join('')||'<p class="kit-empty">Your kit is waiting for its first useful thing.</p>'}</div><div class="row"><input type="text" id="mat" placeholder="Add a tool or material" aria-label="New material"><button class="ghost" data-a="addmat">Add</button></div></section>
+
+
  <h2>Notes</h2><textarea id="notes" placeholder="Anything worth remembering">${esc(m.notes)}</textarea>
  <div class="row" style="margin-top:16px"><button class="btn" style="flex:1" data-a="finish">Finish mission</button></div>
  <p style="text-align:center;margin:6px 0 0"><button class="ghost" data-a="putback">Not now. Put it back, no guilt.</button></p>`}
@@ -1179,8 +1220,20 @@ function viewTrophy(m){
 const urls=[];
 function render(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+ const progressBefore=document.querySelector('.mission-progress i');
+ const oldProgressWidth=progressBefore?getComputedStyle(progressBefore).width:null;
  const m=S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]();
  document.getElementById('main').innerHTML=m;
+ if(S.stepUnlocked){
+  const row=[...document.querySelectorAll('.step-row')].find(el=>el.querySelector('[data-c]')?.dataset.c===S.stepUnlocked);
+  if(row&&!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{transform:'scale(1)'},{transform:'scale(1.02)',offset:.4},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});
+  S.stepUnlocked=null;
+ }
+ const progressAfter=document.querySelector('.mission-progress i');
+ if(oldProgressWidth&&progressAfter&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const targetWidth=progressAfter.style.width;
+  progressAfter.animate([{width:oldProgressWidth},{width:targetWidth}],{duration:800,easing:'cubic-bezier(.22,1,.36,1)'});
+ }
  document.getElementById('sheet').innerHTML=(S.newOpen?newSheet():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
  if(S.dir){const mn=document.getElementById('main');mn.classList.remove('sl','sr');void mn.offsetWidth;mn.scrollTop=0;mn.classList.add(S.dir>0?'sl':'sr');S.dir=0}
  const om=S.full&&S.openId?find(S.openId):null;if(!om)S.full=false;
@@ -1282,21 +1335,25 @@ function editSheet(m){const done=m.status==='done';
  ${done?`<textarea id="erefl" placeholder="What you learned or felt" style="margin-top:10px">${esc(m.reflection||'')}</textarea>`:''}
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="esave" data-id="${m.id}">Save changes</button><button class="ghost" data-a="sheetclose">Cancel</button></div></div></div>`}
 // ---------- AI roadmap ----------
-const API='https://curiosity-sandy.vercel.app/api/mission';
+const API='/api/mission';
 ICONS.sparkle='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 async function genRoadmap(title){
- const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Reply with 5 to 8 short numbered steps, one per line, in the order to do them. Each step is one sentence, plain text, no markdown, no intro, no outro. Keep it fun and low-pressure.';
+ const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. No markdown or extra keys.';
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);let r;
  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mission:prompt}),signal:ctl.signal})}
  catch(e){throw new Error(e.name==='AbortError'?'Timed out. Try again.':'Could not reach the server. Check your connection.')}
  finally{clearTimeout(to)}
  let d={};try{d=await r.json()}catch(e){}
  if(!r.ok)throw new Error(typeof d.error==='string'?d.error:'Server error ('+r.status+')');
- const steps=String(d.answer||'').split('\n').map(s=>s.replace(/^\s*(?:\d+[.)]|[-*•])\s*/,'').replace(/\*\*/g,'').trim()).filter(Boolean).slice(0,10);
- if(!steps.length)throw new Error('The roadmap came back empty. Try again.');
- return steps}
+ let raw=String(d.answer||'').trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i,'').replace(/\s*\u0060\u0060\u0060$/,'');
+ let result;try{result=JSON.parse(raw)}catch(e){throw new Error('Gemini returned an invalid roadmap. Try again.')}
+ const clean=a=>Array.isArray(a)?a.map(x=>String(x||'').trim()).filter(Boolean).slice(0,10):[];
+ const tools=clean(result.tools),steps=clean(result.steps);
+ if(!tools.length||!steps.length)throw new Error('The roadmap was missing materials or steps. Try again.');
+ return {tools,steps}
+}
 function roadmapUI(m){const rm=m.roadmap,busy=S.rmBusy===m.id;
- return `<h2>Roadmap</h2>${rm?`<ol class="rm">${rm.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="sub" style="font-size:.8rem;margin-bottom:10px">Made by Gemini. Double-check anything that matters.</p>`:'<p class="sub">Not sure where to start? Get a beginner-friendly plan.</p>'}${S.rmErr&&S.rmErrId===m.id?`<p class="err" role="alert">${esc(S.rmErr)}</p>`:''}<div class="row"><button class="btn rmb" data-a="gen" ${busy?'disabled':''}>${ic('sparkle',18)}${busy?'Thinking…':(rm?'Regenerate roadmap':'Generate roadmap')}</button></div>`}
+ return `<h2>AI roadmap</h2>${rm?'<p class="sub" style="font-size:.85rem;margin-bottom:10px">Your AI-generated materials and steps are added to the lists above and below.</p>':'<p class="sub">Get a practical materials list and a step-by-step plan.</p>'}${S.rmErr&&S.rmErrId===m.id?`<p class="err" role="alert">${esc(S.rmErr)}</p>`:''}<div class="row"><button class="btn rmb" data-a="gen" ${busy?'disabled':''}>${ic('sparkle',18)}${busy?'Thinking…':(rm?'Regenerate roadmap':'Generate roadmap')}</button></div>`}
 // ---------- actions ----------
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
@@ -1313,7 +1370,7 @@ document.addEventListener('click',async e=>{
  else if(a==='close')S.openId=null;
  else if(a==='timer'){if(m.timerStart){m.timerMs+=Date.now()-m.timerStart;m.timerStart=null}else m.timerStart=Date.now();await save(m)}
  else if(a==='reset'){m.timerMs=0;m.timerStart=null;await save(m)}
- else if(a==='tick'){const c=m.checklist.find(c=>c.id===t.dataset.c);c.done=!c.done;await save(m)}
+ else if(a==='tick'){const c=m.checklist.find(c=>c.id===t.dataset.c);c.done=!c.done;S.stepUnlocked=c.done?c.id:null;await save(m)}
  else if(a==='rmstep'){m.checklist=m.checklist.filter(c=>c.id!==t.dataset.c);await save(m)}
  else if(a==='addstep'){const el=document.getElementById('step'),v=el.value.trim();if(!v)return;m.checklist.push({id:uid(),text:v,done:false});m.notes=document.getElementById('notes').value;await save(m)}
  else if(a==='finish'){m.notes=document.getElementById('notes').value;await save(m);S.finishId=m.id}
@@ -1335,7 +1392,16 @@ document.addEventListener('click',async e=>{
  else if(a==='ttag')S.ttag=S.ttag===id?null:id;
  else if(a==='xadd'){const it=IDEAS[+t.dataset.i];if(it&&!S.missions.some(x=>x.title.toLowerCase()===it.t.toLowerCase())){await save({id:uid(),title:it.t,status:'idea',tags:[...it.g],est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load()}}
  else if(a==='gen'){if(S.rmBusy)return;S.rmBusy=m.id;S.rmErr='';render();
-  try{const steps=await genRoadmap(m.title);m.roadmap={steps,at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
+  try{const plan=await genRoadmap(m.title);m.materials=m.materials||[];m.checklist=m.checklist||[];
+  const manualMat=m.materials.filter(x=>!x.aiGenerated);
+  const manualSteps=m.checklist.filter(x=>!x.aiGenerated);
+  const seenMat=new Set(manualMat.map(x=>x.text.trim().toLowerCase()));
+  const seenSteps=new Set(manualSteps.map(x=>x.text.trim().toLowerCase()));
+  const newMat=plan.tools.filter(x=>{const k=x.toLowerCase();if(seenMat.has(k))return false;seenMat.add(k);return true;});
+  const newSteps=plan.steps.filter(x=>{const k=x.toLowerCase();if(seenSteps.has(k))return false;seenSteps.add(k);return true;});
+  m.materials=manualMat.concat(newMat.map(text=>({id:uid(),text,done:false,aiGenerated:true})));
+  m.checklist=manualSteps.concat(newSteps.map(text=>({id:uid(),text,done:false,aiGenerated:true})));
+  m.roadmap={at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
   S.rmBusy=null}
  else if(a==='tagf')S.tag=S.tag===id?null:id;
  else if(a==='newopen')S.newOpen=true;
