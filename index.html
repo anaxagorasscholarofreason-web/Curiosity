@@ -26,7 +26,7 @@
         }
         
         @media (prefers-color-scheme:dark) {
-            :root:not([data-theme="light"]) {
+             :root:not([data-theme="light"]) {
                 --ink: #0F172A;
                 --ink2: #1E293B;
                 --chalk: #F1F5F9;
@@ -42,7 +42,7 @@
             }
         }
         
-        :root[data-theme="dark"] {
+         :root[data-theme="dark"] {
             --ink: #0F172A;
             --ink2: #1E293B;
             --chalk: #F1F5F9;
@@ -312,7 +312,7 @@
             margin-top: 8px
         }
         
-        :focus-visible {
+         :focus-visible {
             outline: 2px solid var(--signal);
             outline-offset: 2px
         }
@@ -966,12 +966,12 @@
             margin: 0 0 10px
         }
         
-        :root[data-theme="dark"] .err {
+         :root[data-theme="dark"] .err {
             color: #FB7185
         }
         
         @media (prefers-color-scheme:dark) {
-            :root:not([data-theme="light"]) .err {
+             :root:not([data-theme="light"]) .err {
                 color: #FB7185
             }
         }
@@ -1287,12 +1287,12 @@ ICONS.sparkle='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4
 async function genRoadmap(title){
  const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Reply with 5 to 8 short numbered steps, one per line, in the order to do them. Each step is one sentence, plain text, no markdown, no intro, no outro. Keep it fun and low-pressure.';
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);let r;
- try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:ctl.signal})}
+ try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mission:prompt}),signal:ctl.signal})}
  catch(e){throw new Error(e.name==='AbortError'?'Timed out. Try again.':'Could not reach the server. Check your connection.')}
  finally{clearTimeout(to)}
  let d={};try{d=await r.json()}catch(e){}
  if(!r.ok)throw new Error(typeof d.error==='string'?d.error:'Server error ('+r.status+')');
- const steps=String(d.text||'').split('\n').map(s=>s.replace(/^\s*(?:\d+[.)]|[-*•])\s*/,'').replace(/\*\*/g,'').trim()).filter(Boolean).slice(0,10);
+ const steps=String(d.answer||'').split('\n').map(s=>s.replace(/^\s*(?:\d+[.)]|[-*•])\s*/,'').replace(/\*\*/g,'').trim()).filter(Boolean).slice(0,10);
  if(!steps.length)throw new Error('The roadmap came back empty. Try again.');
  return steps}
 function roadmapUI(m){const rm=m.roadmap,busy=S.rmBusy===m.id;
