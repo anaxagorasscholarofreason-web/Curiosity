@@ -1356,12 +1356,14 @@ document.addEventListener('click',async e=>{
  else if(a==='xadd'){const it=IDEAS[+t.dataset.i];if(it&&!S.missions.some(x=>x.title.toLowerCase()===it.t.toLowerCase())){await save({id:uid(),title:it.t,status:'idea',tags:[...it.g],est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load()}}
  else if(a==='gen'){if(S.rmBusy)return;S.rmBusy=m.id;S.rmErr='';render();
   try{const plan=await genRoadmap(m.title);m.materials=m.materials||[];m.checklist=m.checklist||[];
-  const aiMat=m.materials.filter(x=>x.aiGenerated),manualMat=m.materials.filter(x=>!x.aiGenerated);
-  const aiSteps=m.checklist.filter(x=>x.aiGenerated),manualSteps=m.checklist.filter(x=>!x.aiGenerated);
+  const manualMat=m.materials.filter(x=>!x.aiGenerated);
+  const manualSteps=m.checklist.filter(x=>!x.aiGenerated);
   const seenMat=new Set(manualMat.map(x=>x.text.trim().toLowerCase()));
   const seenSteps=new Set(manualSteps.map(x=>x.text.trim().toLowerCase()));
-  m.materials=manualMat.concat(plan.tools.filter(x=>!seenMat.has(x.toLowerCase())).map(text=>({id:uid(),text,done:false,aiGenerated:true})));
-  m.checklist=manualSteps.concat(plan.steps.filter(x=>!seenSteps.has(x.toLowerCase())).map(text=>({id:uid(),text,done:false,aiGenerated:true})));
+  const newMat=plan.tools.filter(x=>{const k=x.toLowerCase();if(seenMat.has(k))return false;seenMat.add(k);return true;});
+  const newSteps=plan.steps.filter(x=>{const k=x.toLowerCase();if(seenSteps.has(k))return false;seenSteps.add(k);return true;});
+  m.materials=manualMat.concat(newMat.map(text=>({id:uid(),text,done:false,aiGenerated:true})));
+  m.checklist=manualSteps.concat(newSteps.map(text=>({id:uid(),text,done:false,aiGenerated:true})));
   m.roadmap={at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
   S.rmBusy=null}
  else if(a==='tagf')S.tag=S.tag===id?null:id;
