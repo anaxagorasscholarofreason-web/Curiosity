@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
                 body: JSON.stringify({
                     contents: [{
                         parts: [{
-                            text: `Create a learning-focused roadmap for this curiosity project: ${mission}. Return only valid JSON with exactly two arrays: "tools" (4 to 8 useful materials or tools, each a short string) and "steps" (5 to 8 concise, ordered, beginner-friendly learning steps). Make the steps exploratory and concept-first: help the learner understand the ideas, techniques, and choices behind the project before asking them to build or code specific parts. Avoid overly direct recipe-style instructions, exact code tasks, function names, or implementation details. For a Python Turtle heart, guide them to learn how Turtle moves and draws, explore the heart shape and its symmetry or geometry, then experiment with combining those ideas. Keep the tone encouraging and curious. Do not include markdown fences or extra keys.`
+                            text: `Create a beginner-friendly roadmap for this curiosity project: ${mission}. Return only valid JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. Do not include markdown fences or extra keys.`
                         }]
                     }],
                     generationConfig: {
