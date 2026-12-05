@@ -22,9 +22,12 @@ module.exports = async function handler(req, res) {
                 body: JSON.stringify({
                     contents: [{
                         parts: [{
-                            text: `Create a beginner-friendly, detailed step-by-step roadmap for this mission: ${mission}`
+                            text: `Create a beginner-friendly roadmap for this curiosity project: ${mission}. Return only valid JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. Do not include markdown fences or extra keys.`
                         }]
-                    }]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json"
+                    }
                 })
             }
         );
