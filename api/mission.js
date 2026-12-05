@@ -29,15 +29,27 @@ module.exports = async function handler(req, res) {
 
         const data = await response.json();
 
+
         if (!response.ok) {
-            return res.status(500).json({ error: data.error ? .message || "Gemini error" });
+            return res.status(500).json({
+                error: data.error ? .message || "Gemini error"
+            });
         }
 
         const answer = data.candidates ? .[0] ? .content ? .parts ? .[0] ? .text;
 
+        if (!answer) {
+            return res.status(500).json({
+                error: "Gemini returned no answer"
+            });
+        }
+
         return res.status(200).json({ answer });
 
     } catch (error) {
-        return res.status(500).json({ error: "Server error" });
+        console.error("Mission API error:", error);
+        return res.status(500).json({
+            error: "Server error"
+        });
     }
 }
