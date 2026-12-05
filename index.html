@@ -957,6 +957,21 @@
             line-height: 1.5
         }
         
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: .85rem;
+            margin: 2px 0 6px
+        }
+        .mission-progress {
+            margin: 0 0 10px;
+            width: 100%;
+            height: 8px
+        }
+        .mission-progress i {
+            background: var(--accent)
+        }
         ol.rm li {
             margin-bottom: 6px
         }
@@ -1147,6 +1162,7 @@ function viewKit(m){
  ${clockUI(m,false)}
  
  <h2>Steps</h2>
+ ${m.checklist.length?`<div class="progress-meta"><span>Progress</span><strong>${m.checklist.filter(c=>c.done).length} / ${m.checklist.length}</strong></div><div class="pbar mission-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${m.checklist.length}" aria-valuenow="${m.checklist.filter(c=>c.done).length}"><i style="width:${Math.round(m.checklist.filter(c=>c.done).length/m.checklist.length*100)}%"></i></div>`:''}
  ${m.checklist.map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Done"><span>${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
  <div class="row"><input type="text" id="step" placeholder="Add a step" aria-label="New step"><button class="ghost" data-a="addstep">Add</button></div>
  ${roadmapUI(m)}<h2>Materials</h2>
@@ -1285,18 +1301,22 @@ function editSheet(m){const done=m.status==='done';
 const API='https://curiosity-sandy.vercel.app/api/mission';
 ICONS.sparkle='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 async function genRoadmap(title){
- const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Reply with 5 to 8 short numbered steps, one per line, in the order to do them. Each step is one sentence, plain text, no markdown, no intro, no outro. Keep it fun and low-pressure.';
+ const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. No markdown or extra keys.';
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);let r;
  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mission:prompt}),signal:ctl.signal})}
  catch(e){throw new Error(e.name==='AbortError'?'Timed out. Try again.':'Could not reach the server. Check your connection.')}
  finally{clearTimeout(to)}
  let d={};try{d=await r.json()}catch(e){}
  if(!r.ok)throw new Error(typeof d.error==='string'?d.error:'Server error ('+r.status+')');
- const steps=String(d.answer||'').split('\n').map(s=>s.replace(/^\s*(?:\d+[.)]|[-*•])\s*/,'').replace(/\*\*/g,'').trim()).filter(Boolean).slice(0,10);
- if(!steps.length)throw new Error('The roadmap came back empty. Try again.');
- return steps}
+ let raw=String(d.answer||'').trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i,'').replace(/\s*\u0060\u0060\u0060$/,'');
+ let result;try{result=JSON.parse(raw)}catch(e){throw new Error('Gemini returned an invalid roadmap. Try again.')}
+ const clean=a=>Array.isArray(a)?a.map(x=>String(x||'').trim()).filter(Boolean).slice(0,10):[];
+ const tools=clean(result.tools),steps=clean(result.steps);
+ if(!tools.length||!steps.length)throw new Error('The roadmap was missing materials or steps. Try again.');
+ return {tools,steps}
+}
 function roadmapUI(m){const rm=m.roadmap,busy=S.rmBusy===m.id;
- return `<h2>Roadmap</h2>${rm?`<ol class="rm">${rm.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="sub" style="font-size:.8rem;margin-bottom:10px">Made by Gemini. Double-check anything that matters.</p>`:'<p class="sub">Not sure where to start? Get a beginner-friendly plan.</p>'}${S.rmErr&&S.rmErrId===m.id?`<p class="err" role="alert">${esc(S.rmErr)}</p>`:''}<div class="row"><button class="btn rmb" data-a="gen" ${busy?'disabled':''}>${ic('sparkle',18)}${busy?'Thinking…':(rm?'Regenerate roadmap':'Generate roadmap')}</button></div>`}
+ return `<h2>AI roadmap</h2>${rm?'<p class="sub" style="font-size:.85rem;margin-bottom:10px">Your AI-generated materials and steps are added to the lists above and below.</p>':'<p class="sub">Get a practical materials list and a step-by-step plan.</p>'}${S.rmErr&&S.rmErrId===m.id?`<p class="err" role="alert">${esc(S.rmErr)}</p>`:''}<div class="row"><button class="btn rmb" data-a="gen" ${busy?'disabled':''}>${ic('sparkle',18)}${busy?'Thinking…':(rm?'Regenerate roadmap':'Generate roadmap')}</button></div>`}
 // ---------- actions ----------
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
@@ -1335,7 +1355,14 @@ document.addEventListener('click',async e=>{
  else if(a==='ttag')S.ttag=S.ttag===id?null:id;
  else if(a==='xadd'){const it=IDEAS[+t.dataset.i];if(it&&!S.missions.some(x=>x.title.toLowerCase()===it.t.toLowerCase())){await save({id:uid(),title:it.t,status:'idea',tags:[...it.g],est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load()}}
  else if(a==='gen'){if(S.rmBusy)return;S.rmBusy=m.id;S.rmErr='';render();
-  try{const steps=await genRoadmap(m.title);m.roadmap={steps,at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
+  try{const plan=await genRoadmap(m.title);m.materials=m.materials||[];m.checklist=m.checklist||[];
+  const aiMat=m.materials.filter(x=>x.aiGenerated),manualMat=m.materials.filter(x=>!x.aiGenerated);
+  const aiSteps=m.checklist.filter(x=>x.aiGenerated),manualSteps=m.checklist.filter(x=>!x.aiGenerated);
+  const seenMat=new Set(manualMat.map(x=>x.text.trim().toLowerCase()));
+  const seenSteps=new Set(manualSteps.map(x=>x.text.trim().toLowerCase()));
+  m.materials=manualMat.concat(plan.tools.filter(x=>!seenMat.has(x.toLowerCase())).map(text=>({id:uid(),text,done:false,aiGenerated:true})));
+  m.checklist=manualSteps.concat(plan.steps.filter(x=>!seenSteps.has(x.toLowerCase())).map(text=>({id:uid(),text,done:false,aiGenerated:true})));
+  m.roadmap={at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
   S.rmBusy=null}
  else if(a==='tagf')S.tag=S.tag===id?null:id;
  else if(a==='newopen')S.newOpen=true;
