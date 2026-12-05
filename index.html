@@ -1310,7 +1310,7 @@ function editSheet(m){const done=m.status==='done';
  ${done?`<textarea id="erefl" placeholder="What you learned or felt" style="margin-top:10px">${esc(m.reflection||'')}</textarea>`:''}
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="esave" data-id="${m.id}">Save changes</button><button class="ghost" data-a="sheetclose">Cancel</button></div></div></div>`}
 // ---------- AI roadmap ----------
-const API='https://curiosity-sandy.vercel.app/api/mission';
+const API='/api/mission';
 ICONS.sparkle='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 async function genRoadmap(title){
  const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. No markdown or extra keys.';
