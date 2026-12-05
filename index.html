@@ -235,6 +235,18 @@
             line-height: 1.45
         }
         
+        .kit { margin:20px 0 }
+        .kit-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px }
+        .kit-heading h2 { margin:0 }
+        .kit-heading p { color:var(--muted); margin:4px 0 0; font-size:.9rem }
+        .kit-heading > span { color:var(--accent-text); font-size:1.4rem }
+        .kit-list { background:var(--ink2); border:1px solid var(--line); border-radius:var(--r); padding:4px 12px; margin-bottom:10px }
+        .kit-item { display:flex; align-items:center; gap:10px; min-height:46px; border-bottom:1px solid var(--line) }
+        .kit-item:last-child { border-bottom:0 }
+        .kit-item > span:nth-child(2) { flex:1 }
+        .kit-bullet { width:9px; height:9px; border-radius:50%; background:var(--accent); opacity:.8 }
+        .kit-empty { color:var(--muted); margin:12px 0; font-size:.92rem }
+        .kit .row { margin:10px 0 0 }
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1178,15 +1190,12 @@ function viewKit(m){
  ${clockUI(m,false)}
  
  <h2>Steps</h2>
- ${m.checklist.length?(()=>{const done=m.checklist.filter(c=>c.done).length,pct=Math.round(done/m.checklist.length*100);return `<div class="progress-meta"><span>Progress</span><strong>${done} / ${m.checklist.length} · ${pct}%</strong></div><div class="pbar mission-progress" role="progressbar" aria-label="Mission steps completed" aria-valuemin="0" aria-valuemax="${m.checklist.length}" aria-valuenow="${done}" aria-valuetext="${pct}% complete"><i style="width:${pct}%"></i></div>`})():''}
+ ${m.checklist.length?(()=>{const done=m.checklist.filter(c=>c.done).length,pct=Math.round(done/m.checklist.length*100),mood=pct===100?"You made it!":done===0?"Ready when you are.":pct<35?"A lovely start.":pct<70?"You’re finding your rhythm.":"Look how far you’ve explored.";return `<div class="progress-meta"><span>${mood}</span><strong>${done} / ${m.checklist.length} · ${pct}%</strong></div><div class="pbar mission-progress" role="progressbar" aria-label="Mission steps completed" aria-valuemin="0" aria-valuemax="${m.checklist.length}" aria-valuenow="${done}" aria-valuetext="${mood} ${pct}% complete"><i style="width:${pct}%"></i></div>`})():''}
  ${m.checklist.map((c,i)=>`<div class="chk step-row ${c.done?'done':''}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Step ${i+1} done"><span class="step-text">${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove step ${i+1}">✕</button></div>`).join('')}
  <div class="row"><input type="text" id="step" placeholder="Add a step" aria-label="New step"><button class="ghost" data-a="addstep">Add</button></div>
- ${roadmapUI(m)}<h2>Materials</h2>
- ${(m.materials||[]).map(c=>`<div class="chk material-row"><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
- <div class="row"><input type="text" id="mat" placeholder="Something you need" aria-label="New material"><button class="ghost" data-a="addmat">Add</button></div>
- 
- 
- 
+ ${roadmapUI(m)}<section class="kit"><div class="kit-heading"><div><h2>Your kit</h2><p>Gather what helps you explore. Add or remove things anytime.</p></div><span aria-hidden="true">✦</span></div><div class="kit-list">${(m.materials||[]).map(c=>`<div class="kit-item"><span class="kit-bullet" aria-hidden="true"></span><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove ${esc(c.text)}">✕</button></div>`).join('')||'<p class="kit-empty">Your kit is waiting for its first useful thing.</p>'}</div><div class="row"><input type="text" id="mat" placeholder="Add a tool or material" aria-label="New material"><button class="ghost" data-a="addmat">Add</button></div></section>
+
+
  <h2>Notes</h2><textarea id="notes" placeholder="Anything worth remembering">${esc(m.notes)}</textarea>
  <div class="row" style="margin-top:16px"><button class="btn" style="flex:1" data-a="finish">Finish mission</button></div>
  <p style="text-align:center;margin:6px 0 0"><button class="ghost" data-a="putback">Not now. Put it back, no guilt.</button></p>`}
