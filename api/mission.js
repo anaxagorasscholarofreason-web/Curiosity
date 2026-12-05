@@ -4,7 +4,7 @@ module.exports = async function handler(req, res) {
     }
 
     try {
-        const { mission } = req.body;
+        const { mission } = req.body || {};
 
         if (!mission) {
             return res.status(400).json({ error: "Mission is required" });
@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
                 body: JSON.stringify({
                     contents: [{
                         parts: [{
-                            text: `Create a practical, beginner-friendly roadmap for this curiosity mission: ${mission}`
+                            text: `Create a beginner-friendly step-by-step roadmap for this mission: ${mission}`
                         }]
                     }]
                 })
@@ -28,7 +28,6 @@ module.exports = async function handler(req, res) {
         );
 
         const data = await response.json();
-
 
         if (!response.ok) {
             return res.status(500).json({
@@ -48,8 +47,6 @@ module.exports = async function handler(req, res) {
 
     } catch (error) {
         console.error("Mission API error:", error);
-        return res.status(500).json({
-            error: "Server error"
-        });
+        return res.status(500).json({ error: error.message });
     }
-}
+};
