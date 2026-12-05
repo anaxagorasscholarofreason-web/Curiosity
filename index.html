@@ -634,7 +634,11 @@
             height: 100%;
             background: var(--signal);
             border-radius: 99px;
-            transition: width .5s linear
+            transition: width .8s cubic-bezier(.22,1,.36,1)
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .pbar i { transition: none }
         }
         
         .dots {
@@ -1178,7 +1182,7 @@ function viewKit(m){
  ${m.checklist.map((c,i)=>`<div class="chk step-row ${c.done?'done':''}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><input type="checkbox" data-a="tick" data-c="${c.id}" ${c.done?'checked':''} aria-label="Step ${i+1} done"><span class="step-text">${esc(c.text)}</span><button class="ghost" data-a="rmstep" data-c="${c.id}" aria-label="Remove step ${i+1}">✕</button></div>`).join('')}
  <div class="row"><input type="text" id="step" placeholder="Add a step" aria-label="New step"><button class="ghost" data-a="addstep">Add</button></div>
  ${roadmapUI(m)}<h2>Materials</h2>
- ${(m.materials||[]).map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" data-a="tickmat" data-c="${c.id}" ${c.done?'checked':''} aria-label="Got it"><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
+ ${(m.materials||[]).map(c=>`<div class="chk material-row"><span>${esc(c.text)}</span><button class="ghost" data-a="rmmat" data-c="${c.id}" aria-label="Remove">✕</button></div>`).join('')}
  <div class="row"><input type="text" id="mat" placeholder="Something you need" aria-label="New material"><button class="ghost" data-a="addmat">Add</button></div>
  
  
@@ -1313,7 +1317,7 @@ function editSheet(m){const done=m.status==='done';
 const API='/api/mission';
 ICONS.sparkle='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 async function genRoadmap(title){
- const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. No markdown or extra keys.';
+ const prompt='Create a learning-focused roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 useful materials or tools, each a short string) and "steps" (5 to 8 concise, ordered, beginner-friendly learning steps). Make the steps exploratory and concept-first: help the learner understand the ideas, techniques, and choices behind the project before asking them to build or code specific parts. Avoid overly direct recipe-style instructions, exact code tasks, function names, or implementation details. For a Python Turtle heart, for example, guide them to learn how Turtle moves and draws, explore the heart shape and its symmetry/geometry, then experiment with combining those ideas. Keep the tone encouraging and curious. No markdown or extra keys.';
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);let r;
  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mission:prompt}),signal:ctl.signal})}
  catch(e){throw new Error(e.name==='AbortError'?'Timed out. Try again.':'Could not reach the server. Check your connection.')}
