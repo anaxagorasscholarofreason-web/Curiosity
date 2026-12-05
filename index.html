@@ -1211,8 +1211,15 @@ function viewTrophy(m){
 const urls=[];
 function render(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+ const progressBefore=document.querySelector('.mission-progress i');
+ const oldProgressWidth=progressBefore?getComputedStyle(progressBefore).width:null;
  const m=S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]();
  document.getElementById('main').innerHTML=m;
+ const progressAfter=document.querySelector('.mission-progress i');
+ if(oldProgressWidth&&progressAfter&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const targetWidth=progressAfter.style.width;
+  progressAfter.animate([{width:oldProgressWidth},{width:targetWidth}],{duration:800,easing:'cubic-bezier(.22,1,.36,1)'});
+ }
  document.getElementById('sheet').innerHTML=(S.newOpen?newSheet():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
  if(S.dir){const mn=document.getElementById('main');mn.classList.remove('sl','sr');void mn.offsetWidth;mn.scrollTop=0;mn.classList.add(S.dir>0?'sl':'sr');S.dir=0}
  const om=S.full&&S.openId?find(S.openId):null;if(!om)S.full=false;
@@ -1317,7 +1324,7 @@ function editSheet(m){const done=m.status==='done';
 const API='/api/mission';
 ICONS.sparkle='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 async function genRoadmap(title){
- const prompt='Create a learning-focused roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 useful materials or tools, each a short string) and "steps" (5 to 8 concise, ordered, beginner-friendly learning steps). Make the steps exploratory and concept-first: help the learner understand the ideas, techniques, and choices behind the project before asking them to build or code specific parts. Avoid overly direct recipe-style instructions, exact code tasks, function names, or implementation details. For a Python Turtle heart, for example, guide them to learn how Turtle moves and draws, explore the heart shape and its symmetry/geometry, then experiment with combining those ideas. Keep the tone encouraging and curious. No markdown or extra keys.';
+ const prompt='Create a beginner-friendly roadmap for this curiosity project: "'+title+'". Return only JSON with exactly two arrays: "tools" (4 to 8 practical materials or tools, each a short string) and "steps" (5 to 8 clear, beginner-friendly action steps, ordered from first to last). Keep each item concise. No markdown or extra keys.';
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);let r;
  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mission:prompt}),signal:ctl.signal})}
  catch(e){throw new Error(e.name==='AbortError'?'Timed out. Try again.':'Could not reach the server. Check your connection.')}
