@@ -1076,6 +1076,13 @@
         .success-popup h2 { margin:8px 0 }
         .success-spark { color:var(--accent-text); font-size:2.4rem }
         @media (prefers-reduced-motion:reduce) { .popup { animation:none } }
+        .home-hub{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 32px}
+        .hub-box{min-height:148px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;border:1px solid var(--line);border-radius:22px;color:var(--chalk);background:var(--ink2);box-shadow:0 8px 24px rgba(15,23,42,.06);transition:transform .18s}
+        .hub-box:active{transform:scale(.975)}
+        .hub-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-text);font-size:1.55rem}
+        .hub-box strong{margin-top:14px;font-size:1.05rem}.hub-box small{color:var(--muted);margin-top:4px}
+        .vault-box{background:linear-gradient(145deg,var(--ink2),color-mix(in srgb,#818CF8 13%,var(--ink2)))}
+        @media(prefers-reduced-motion:reduce){.hub-box{transition:none}}
         .sheet {
             width: 100%;
             max-width: 520px;
@@ -1151,6 +1158,8 @@
             newOpen: false,
             newTitle: '',
             newTags: [],
+            homePage:null,
+            activeWarning:false,
             confirmTags: [],
             confirmOpen: false,
             successOpen: false,
@@ -1213,16 +1222,13 @@ function detailSheet(m){const b=[m.est?m.est+' min':'',...(m.tags||[]).map(t=>'#
  return `<div class="back2" data-a="sheetclose"><div class="sheet" data-a="noop" role="dialog" aria-label="${esc(m.title)}"><h2 style="margin-top:0">${esc(m.title)}</h2>${b?`<p class="sub">${esc(b)}</p>`:''}${m.desc?`<p>${esc(m.desc)}</p>`:''}
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="start" data-id="${m.id}">Start this mission</button><button class="ghost" data-a="edit" data-id="${m.id}">Edit</button>${S.confirmDel===m.id?`<button class="ghost" data-a="del" data-id="${m.id}">Yes, delete</button>`:`<button class="ghost" data-a="askdel" data-id="${m.id}">Delete</button>`}</div></div></div>`}
 function viewHome(){
- const all=S.missions.filter(m=>m.status==='idea');const tags=[...new Set(all.flatMap(m=>m.tags||[]))];if(S.tag&&!tags.includes(S.tag))S.tag=null;
- const ideas=S.tag?all.filter(m=>(m.tags||[]).includes(S.tag)):all;
- const sm=m=>'<small>'+esc([m.est?m.est+' min':'',...(m.tags||[]).map(t=>'#'+t)].filter(Boolean).join('  '))+'</small>';
+ const active=S.missions.filter(m=>m.status==='active').length,queued=S.missions.filter(m=>m.status==='idea').length,done=S.missions.filter(m=>m.status==='done').length;
  return `<div class="hrow"><div><h1 class="hello">Hello, ${esc(S.name)}</h1><p class="sub">${greet()}. What are you curious about today?</p></div><button class="rb sm" data-a="settings" aria-label="Profile and settings">${ic('user',22)}</button></div>
  <button class="btn wide" data-a="newopen">＋ New interest</button>
  ${(()=>{const have=new Set(S.missions.map(x=>x.title.toLowerCase()));let i=S.sug%IDEAS.length,k=0;while(have.has(IDEAS[i].t.toLowerCase())&&k++<IDEAS.length)i=(i+1)%IDEAS.length;if(have.has(IDEAS[i].t.toLowerCase()))return '';return `<div class="sug"><div><small>Idea for today</small><div class="sugt">${esc(IDEAS[i].t)}</div></div><button class="rb sm" data-a="xadd" data-i="${i}" aria-label="Save this idea">${ic('plus',22)}</button></div>`})()}
- ${tags.length?`<div class="chips">${tags.map(t=>`<button class="chip ${S.tag===t?'on':''}" data-a="tagf" data-id="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
- ${ideas.length>1?'<p style="margin:0 0 12px"><button class="ghost" data-a="surprise">🎲 Surprise me</button></p>':''}
- ${ideas.length?`<div class="squares">${ideas.map(m=>`<button class="sq ${S.highlight===m.id?'hl':''}" id="c-${m.id}" data-a="sheet" data-id="${m.id}"><span class="sqt">${esc(m.title)}</span>${sm(m)}</button>`).join('')}</div>`:'<p class="empty">Nothing here yet. Tap New interest to save the first thing you’re curious about.</p>'}
- `}
+ <div class="home-hub"><button class="hub-box vault-box" data-a="go-vault"><span class="hub-icon">✦</span><strong>The Vault</strong><small>${queued} waiting in your queue</small></button><button class="hub-box tools-box" data-a="go-tools"><span class="hub-icon">◷</span><strong>Tools</strong><small>Focus, timer &amp; thought space</small></button><button class="hub-box active-box" data-a="go-active"><span class="hub-icon">↗</span><strong>Active missions</strong><small>${active} in progress</small></button><button class="hub-box trophy-box" data-a="go-trophies"><span class="hub-icon">✧</span><strong>Trophies</strong><small>${done} things you’ve tried</small></button></div>`;
+}
+function viewVault(){const q=S.missions.filter(m=>m.status==='idea');return '<div class="hrow"><button class="ghost" data-a="hub-back">← Home</button></div><h1>The Vault</h1><p class="sub">Ideas waiting patiently for their moment.</p>'+(q.length?'<div class="discover-feed">'+q.map(m=>'<button class="discover-card" data-a="sheet" data-id="'+m.id+'"><div class="discover-art" style="--art-a:#818CF8;--art-b:#C4B5FD"><span class="discover-emoji">✦</span></div><span class="discover-card-title">'+esc(m.title)+'</span></button>').join('')+'</div>':'<p class="empty">The Vault is quiet. Save an idea whenever something sparks.</p>')}
 function viewActive(){
  if(S.openId)return viewKit(find(S.openId));
  const a=S.missions.filter(m=>m.status==='active');
@@ -1288,11 +1294,12 @@ function missionConfirmUI(){
 }
 function missionSuccessUI(){return '<div class="popup-shade"><section class="popup success-popup" role="dialog" aria-modal="true" aria-labelledby="mission-added-title"><div class="success-spark" aria-hidden="true">✦</div><h2 id="mission-added-title">Mission added</h2><p class="sub">'+esc(S.newTitle||'')+' is waiting for you whenever you’re ready.</p><button class="btn" style="width:100%" data-a="mission-success-close">Lovely</button></section></div>'}
 
+function activeWarningUI(){const n=S.missions.filter(m=>m.status==='active').length;return '<div class="popup-shade"><section class="popup" role="dialog" aria-modal="true"><h2>Your curiosity is growing</h2><p class="sub">You have '+n+' active missions. Want to finish or pause one before they become a pile?</p><div class="popup-actions"><button class="ghost" data-a="warning-dismiss">I’ll explore gently</button><button class="btn" data-a="warning-dismiss">Review missions</button></div></section></div>'}
 function render(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const progressBefore=document.querySelector('.mission-progress i');
  const oldProgressWidth=progressBefore?getComputedStyle(progressBefore).width:null;
- const m=S.newOpen?viewDiscover():(S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]());
+ const m=S.newOpen?viewDiscover():(S.tab==='home'&&S.homePage==='vault'?viewVault():(S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]()));
  document.getElementById('main').innerHTML=m;
  document.body.classList.toggle('discover-mode',S.newOpen);
  if(S.stepUnlocked){
@@ -1305,7 +1312,7 @@ function render(){
   const targetWidth=progressAfter.style.width;
   progressAfter.animate([{width:oldProgressWidth},{width:targetWidth}],{duration:800,easing:'cubic-bezier(.22,1,.36,1)'});
  }
- document.getElementById('sheet').innerHTML=(S.confirmOpen?missionConfirmUI():'')+(S.successOpen?missionSuccessUI():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
+ document.getElementById('sheet').innerHTML=(S.activeWarning?activeWarningUI():'')+(S.confirmOpen?missionConfirmUI():'')+(S.successOpen?missionSuccessUI():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
  if(S.dir){const mn=document.getElementById('main');mn.classList.remove('sl','sr');void mn.offsetWidth;mn.scrollTop=0;mn.classList.add(S.dir>0?'sl':'sr');S.dir=0}
  const om=S.full&&S.openId?find(S.openId):null;if(!om)S.full=false;
  document.getElementById('full').innerHTML=om?`<div class="fullscr"><div class="ftitle">${esc(om.title)}</div>${clockUI(om,true)}</div>`:'';
@@ -1431,7 +1438,7 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
  const a=t.dataset.a,id=t.dataset.id,m=S.openId?find(S.openId):null;
  if(a==='noop')return;
- if(a==='tab'){S.dir=id===S.tab?0:(ORDER.indexOf(id)>ORDER.indexOf(S.tab)?1:-1);S.tab=id;S.openId=null;S.trophyId=null;S.finishId=null;S.highlight=null;S.newOpen=false;S.sheetId=null}
+ if(a==='tab'){S.dir=id===S.tab?0:(ORDER.indexOf(id)>ORDER.indexOf(S.tab)?1:-1);S.tab=id;S.homePage=null;S.openId=null;S.trophyId=null;S.finishId=null;S.highlight=null;S.newOpen=false;S.sheetId=null;S.activeWarning=id==='active'&&S.missions.filter(m=>m.status==='active').length>3}
  else if(a==='add'){const el=document.getElementById('quick'),v=el.value.trim();if(!v)return;
   const pend=document.getElementById('qtags').value;if(pend.trim())addTag(pend);const tg=[...document.querySelectorAll('#tagbox .tg')].map(c=>c.dataset.t);const est=parseInt(document.getElementById('qmin').value)||null;
   const n={id:uid(),title:v,status:'idea',tags:tg,est,desc:(document.getElementById('qdesc')||{}).value||'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null};
@@ -1439,6 +1446,11 @@ document.addEventListener('click',async e=>{
  else if(a==='del'){await dbDel('missions',id);await load();S.sheetId=null;S.confirmDel=null}
  else if(a==='start'){const x=find(id);x.status='active';x.startedAt=Date.now();await save(x);S.tab='active';S.openId=id;S.sheetId=null}
  else if(a==='open')S.openId=id;
+ else if(a==='go-vault'){S.tab='home';S.homePage='vault'}
+ else if(a==='go-active'){S.tab='active';S.homePage=null;S.activeWarning=S.missions.filter(m=>m.status==='active').length>3}
+ else if(a==='go-trophies'){S.tab='trophies';S.homePage=null}
+ else if(a==='hub-back'){S.tab='home';S.homePage=null}
+ else if(a==='warning-dismiss')S.activeWarning=false;
  else if(a==='close')S.openId=null;
  else if(a==='timer'){if(m.timerStart){m.timerMs+=Date.now()-m.timerStart;m.timerStart=null}else m.timerStart=Date.now();await save(m)}
  else if(a==='reset'){m.timerMs=0;m.timerStart=null;await save(m)}
