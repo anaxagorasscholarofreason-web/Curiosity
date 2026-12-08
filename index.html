@@ -1297,6 +1297,17 @@ function missionConfirmUI(){
 function missionSuccessUI(){return '<div class="popup-shade"><section class="popup success-popup" role="dialog" aria-modal="true" aria-labelledby="mission-added-title"><div class="success-spark" aria-hidden="true">✦</div><h2 id="mission-added-title">Mission added</h2><p class="sub">'+esc(S.newTitle||'')+' is waiting for you whenever you’re ready.</p><button class="btn" style="width:100%" data-a="mission-success-close">Lovely</button></section></div>'}
 
 function activeWarningUI(){const n=S.missions.filter(m=>m.status==='active').length;return '<div class="popup-shade"><section class="popup" role="dialog" aria-modal="true"><h2>Your curiosity is growing</h2><p class="sub">You have '+n+' active missions. Want to finish or pause one before they become a pile?</p><div class="popup-actions"><button class="ghost" data-a="warning-dismiss">I’ll explore gently</button><button class="btn" data-a="warning-dismiss">Review missions</button></div></section></div>'}
+function viewVault(){
+ const queued=S.missions.filter(m=>m.status==='idea');
+ const art='<div class="discover-art" style="--art-a:#818CF8;--art-b:#C4B5FD"><span class="discover-emoji">✦</span></div>';
+ return '<div class="hrow"><button class="ghost" data-a="hub-back">← Home</button></div><h1>The Vault</h1><p class="sub">Ideas waiting patiently for their moment.</p>'+
+ (queued.length?'<div class="discover-feed">'+queued.map(m=>'<button class="discover-card" data-a="sheet" data-id="'+m.id+'">'+art+'<span class="discover-card-title">'+esc(m.title)+'</span></button>').join('')+'</div>':'<p class="empty">The Vault is quiet. Save an idea whenever something sparks.</p>');
+}
+function viewTools(){
+ return '<div class="hrow"><button class="ghost" data-a="hub-back">← Home</button></div><h1>Your tools</h1><p class="sub">Focus and reset, whether or not you’re on a mission.</p>'+
+ '<section class="tools-clock"><div class="tools-clock-title">Focus timer <span>◷</span></div>'+clockUI(S.toolState,false)+'</section>'+
+ '<section class="thought-card"><h2>Thought parking lot</h2><p class="sub">Drop a thought here and come back when you’re ready.</p><textarea id="tool-thoughts" placeholder="Anything on your mind?">'+esc(S.thoughts||'')+'</textarea></section>';
+}
 function render(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const progressBefore=document.querySelector('.mission-progress i');
