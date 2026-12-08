@@ -1036,6 +1036,56 @@
             z-index: 10
         }
         
+
+        body.discover-mode { max-width:none }
+        body.discover-mode #main { width:min(100%,760px); margin:0 auto; padding:18px 18px 32px }
+        body.discover-mode #nav { display:none }
+        .discover-page { min-height:calc(100dvh - 50px); display:flex; flex-direction:column }
+        .discover-top { display:flex; align-items:center; gap:10px; margin-bottom:18px }
+        .discover-top .ghost { padding-left:0 }
+        .discover-prompt { position:relative; margin-bottom:16px }
+        .discover-prompt input { padding:17px 58px 17px 16px; min-height:60px; border:1px solid var(--line); box-shadow:0 5px 22px rgba(15,23,42,.07) }
+        .discover-submit { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:42px; height:42px; display:grid; place-items:center; background:var(--signal); color:var(--on-primary); border-radius:50% }
+        .discover-submit[hidden] { display:none }
+        .discover-label { margin:16px 0 8px; font-size:.92rem; font-weight:700 }
+        .discover-tags { display:flex; gap:8px; overflow-x:auto; padding:2px 1px 8px; scrollbar-width:none }
+        .discover-tags::-webkit-scrollbar { display:none }
+        .discover-tag { flex:none; padding:8px 13px; border:1px solid var(--line); border-radius:99px; color:var(--chalk); background:color-mix(in srgb,var(--secondary) 20%,transparent); opacity:.72; transition:background .18s,opacity .18s,color .18s }
+        .discover-tag.on { opacity:1; background:var(--secondary); color:#0F172A; border-color:transparent }
+        .discover-feed { display:grid; grid-template-columns:1fr; gap:12px; padding-bottom:26px }
+        .discover-card { padding:0; overflow:hidden; display:block; text-align:left; background:var(--ink2); color:var(--chalk); border:1px solid var(--line); border-radius:18px; box-shadow:0 5px 18px rgba(15,23,42,.07); transition:transform .16s,box-shadow .16s }
+        .discover-card:active { transform:scale(.985) }
+        .discover-art { height:138px; display:grid; place-items:center; font-size:3.5rem; background:linear-gradient(135deg,var(--art-a),var(--art-b)); position:relative; overflow:hidden }
+        .discover-art::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.42),transparent 34%),linear-gradient(0deg,rgba(15,23,42,.12),transparent 60%) }
+        .discover-emoji { filter:drop-shadow(0 8px 8px rgba(15,23,42,.18)); z-index:1 }
+        .discover-card-title { display:block; padding:12px 14px 14px; font-weight:700; line-height:1.3 }
+        @media (min-width:620px) { .discover-feed { grid-template-columns:1fr 1fr } .discover-art { height:160px } }
+        @media (prefers-reduced-motion:reduce) { .discover-tag,.discover-card { transition:none } }
+        
+        .popup-shade { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.52); backdrop-filter:blur(5px) }
+        .popup { width:min(100%,460px); position:relative; padding:24px 20px 18px; border-radius:24px; background:var(--ink2); border:1px solid var(--line); box-shadow:0 24px 70px rgba(15,23,42,.32); animation:popupIn .22s ease-out }
+        @keyframes popupIn { from { opacity:0; transform:translateY(10px) scale(.98) } to { opacity:1; transform:translateY(0) scale(1) } }
+        .popup h2 { margin:2px 32px 6px 0 }
+        .popup-x { position:absolute; right:14px; top:12px; width:38px; height:38px; background:transparent; color:var(--muted); font-size:1.7rem }
+        .popup-tags { flex-wrap:wrap; overflow:visible; margin-bottom:18px }
+        .reminder-label { display:block; font-weight:650; margin:12px 0 8px }
+        .reminder-label span { color:var(--muted); font-weight:400 }
+        .reminder-input { width:100%; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--ink); color:var(--chalk) }
+        .popup-actions { display:flex; justify-content:flex-end; gap:12px; margin-top:20px }
+        .success-popup { text-align:center; padding-top:30px }
+        .success-popup h2 { margin:8px 0 }
+        .success-spark { color:var(--accent-text); font-size:2.4rem }
+        @media (prefers-reduced-motion:reduce) { .popup { animation:none } }
+        .tools-clock,.thought-card{padding:16px;margin:16px 0;background:var(--ink2);border:1px solid var(--line);border-radius:22px}
+        .tools-clock-title{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+        .thought-card h2{margin-top:0}.thought-card .sub{margin-bottom:10px}.thought-card textarea{background:var(--ink);border-color:var(--line)}
+        .home-hub{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 32px}
+        .hub-box{min-height:148px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;border:1px solid var(--line);border-radius:22px;color:var(--chalk);background:var(--ink2);box-shadow:0 8px 24px rgba(15,23,42,.06);transition:transform .18s}
+        .hub-box:active{transform:scale(.975)}
+        .hub-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-text);font-size:1.55rem}
+        .hub-box strong{margin-top:14px;font-size:1.05rem}.hub-box small{color:var(--muted);margin-top:4px}
+        .vault-box{background:linear-gradient(145deg,var(--ink2),color-mix(in srgb,#818CF8 13%,var(--ink2)))}
+        @media(prefers-reduced-motion:reduce){.hub-box{transition:none}}
         .sheet {
             width: 100%;
             max-width: 520px;
@@ -1109,6 +1159,15 @@
             tag: null,
             highlight: null,
             newOpen: false,
+            newTitle: '',
+            newTags: [],
+            homePage:null,
+            activeWarning:false,
+            thoughts:'',
+            toolState:{title:'Personal tools',clockMode:'timer',timerMs:0,timerStart:null,pomo:{phase:'focus',rem:25*60000,start:null,cycles:0}},
+            confirmTags: [],
+            confirmOpen: false,
+            successOpen: false,
             sheetId: null,
             confirmDel: null,
             full: false,
@@ -1133,12 +1192,8 @@
             '"': '&quot;'
         }[c]));
         const find = id => S.missions.find(m => m.id === id);
-        async function load() {
-            S.missions = (await dbAll('missions') || []).sort((a, b) => b.createdAt - a.createdAt)
-        }
-        async function save(m) {
-            await dbPut('missions', m)
-        }
+        async function load() { S.missions=(await dbAll('missions')||[]).sort((a,b)=>b.createdAt-a.createdAt);try{Object.assign(S.toolState,JSON.parse(localStorage.getItem('curiosity-tools')||'{}'));S.thoughts=localStorage.getItem('curiosity-thoughts')||''}catch(e){} }
+        async function save(m) { if(m===S.toolState){try{localStorage.setItem('curiosity-tools',JSON.stringify(m))}catch(e){};return} await dbPut('missions',m) }
 
         // ---------- screens ----------
         const meta = m => {
@@ -1168,16 +1223,14 @@ function detailSheet(m){const b=[m.est?m.est+' min':'',...(m.tags||[]).map(t=>'#
  return `<div class="back2" data-a="sheetclose"><div class="sheet" data-a="noop" role="dialog" aria-label="${esc(m.title)}"><h2 style="margin-top:0">${esc(m.title)}</h2>${b?`<p class="sub">${esc(b)}</p>`:''}${m.desc?`<p>${esc(m.desc)}</p>`:''}
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="start" data-id="${m.id}">Start this mission</button><button class="ghost" data-a="edit" data-id="${m.id}">Edit</button>${S.confirmDel===m.id?`<button class="ghost" data-a="del" data-id="${m.id}">Yes, delete</button>`:`<button class="ghost" data-a="askdel" data-id="${m.id}">Delete</button>`}</div></div></div>`}
 function viewHome(){
- const all=S.missions.filter(m=>m.status==='idea');const tags=[...new Set(all.flatMap(m=>m.tags||[]))];if(S.tag&&!tags.includes(S.tag))S.tag=null;
- const ideas=S.tag?all.filter(m=>(m.tags||[]).includes(S.tag)):all;
- const sm=m=>'<small>'+esc([m.est?m.est+' min':'',...(m.tags||[]).map(t=>'#'+t)].filter(Boolean).join('  '))+'</small>';
- return `<div class="hrow"><div><h1 class="hello">Hello, ${esc(S.name)}</h1><p class="sub">${greet()}. What are you curious about today?</p></div><button class="rb sm" data-a="settings" aria-label="Profile and settings">${ic('user',22)}</button></div>
- <button class="btn wide" data-a="newopen">＋ New interest</button>
- ${(()=>{const have=new Set(S.missions.map(x=>x.title.toLowerCase()));let i=S.sug%IDEAS.length,k=0;while(have.has(IDEAS[i].t.toLowerCase())&&k++<IDEAS.length)i=(i+1)%IDEAS.length;if(have.has(IDEAS[i].t.toLowerCase()))return '';return `<div class="sug"><div><small>Idea for today</small><div class="sugt">${esc(IDEAS[i].t)}</div></div><button class="rb sm" data-a="xadd" data-i="${i}" aria-label="Save this idea">${ic('plus',22)}</button></div>`})()}
- ${tags.length?`<div class="chips">${tags.map(t=>`<button class="chip ${S.tag===t?'on':''}" data-a="tagf" data-id="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
- ${ideas.length>1?'<p style="margin:0 0 12px"><button class="ghost" data-a="surprise">🎲 Surprise me</button></p>':''}
- ${ideas.length?`<div class="squares">${ideas.map(m=>`<button class="sq ${S.highlight===m.id?'hl':''}" id="c-${m.id}" data-a="sheet" data-id="${m.id}"><span class="sqt">${esc(m.title)}</span>${sm(m)}</button>`).join('')}</div>`:'<p class="empty">Nothing here yet. Tap New interest to save the first thing you’re curious about.</p>'}
- `}
+ const active=S.missions.filter(m=>m.status==="active").length,queued=S.missions.filter(m=>m.status==="idea").length,done=S.missions.filter(m=>m.status==="done").length;
+ const have=new Set(S.missions.map(x=>x.title.toLowerCase()));let i=S.sug%IDEAS.length,k=0;while(have.has(IDEAS[i].t.toLowerCase())&&k++<IDEAS.length)i=(i+1)%IDEAS.length;
+ let suggestion="";
+ if(!have.has(IDEAS[i].t.toLowerCase())) suggestion='<div class="sug"><div><small>Idea for today</small><div class="sugt">'+esc(IDEAS[i].t)+'</div></div><button class="rb sm" data-a="xadd" data-i="'+i+'" aria-label="Save this idea">'+ic("plus",22)+'</button></div>';
+ return '<div class="hrow"><div><h1 class="hello">Hello, '+esc(S.name)+'</h1><p class="sub">'+greet()+'. What are you curious about today?</p></div><button class="rb sm" data-a="settings" aria-label="Profile and settings">'+ic("user",22)+'</button></div>'+
+ '<button class="btn wide" data-a="newopen">＋ New interest</button>'+suggestion+
+ '<div class="home-hub"><button class="hub-box vault-box" data-a="go-vault"><span class="hub-icon">✦</span><strong>The Vault</strong><small>'+queued+' waiting in your queue</small></button><button class="hub-box tools-box" data-a="go-tools"><span class="hub-icon">◷</span><strong>Tools</strong><small>Focus, timer &amp; thought space</small></button><button class="hub-box active-box" data-a="go-active"><span class="hub-icon">↗</span><strong>Active missions</strong><small>'+active+' in progress</small></button><button class="hub-box trophy-box" data-a="go-trophies"><span class="hub-icon">✧</span><strong>Trophies</strong><small>'+done+' things you have tried</small></button></div>';
+}
 function viewActive(){
  if(S.openId)return viewKit(find(S.openId));
  const a=S.missions.filter(m=>m.status==='active');
@@ -1218,12 +1271,50 @@ function viewTrophy(m){
 
 // ---------- render ----------
 const urls=[];
+function viewDiscover(){
+ const cats=[...new Set(IDEAS.flatMap(i=>i.g))].sort();
+ const selected=new Set(S.newTags||[]);
+ const ideas=IDEAS.map((it,i)=>({it,i})).filter(({it})=>!selected.size||it.g.some(g=>selected.has(g)));
+ const palettes={code:['#818CF8','#C4B5FD','💻'],puzzle:['#FBBF24','#FDE68A','🧩'],skill:['#34D399','#A7F3D0','✨'],build:['#FB923C','#FED7AA','🛠️'],kitchen:['#F472B6','#FBCFE8','🍓'],science:['#38BDF8','#BAE6FD','🔭'],electronics:['#2DD4BF','#99F6E4','⚡'],photo:['#A78BFA','#DDD6FE','📷'],craft:['#FB7185','#FECDD3','🎨'],language:['#60A5FA','#BFDBFE','🗣️']};
+ const art=it=>{const p=palettes[it.g[0]]||['#818CF8','#C4B5FD','✨'];return '<div class="discover-art" style="--art-a:'+p[0]+';--art-b:'+p[1]+'"><span class="discover-emoji">'+p[2]+'</span></div>'};
+ return '<div class="discover-page"><div class="discover-top"><button class="ghost" data-a="discover-close" aria-label="Back">← Back</button><h1>New mission</h1></div>'+
+ '<div class="discover-prompt"><input type="text" id="discover-title" value="'+esc(S.newTitle||'')+'" placeholder="What do you want to learn?" aria-label="What do you want to learn?" maxlength="100"><button class="discover-submit" id="discover-submit" data-a="discover-create" aria-label="Create mission" '+(S.newTitle&&S.newTitle.trim()?'':'hidden')+'>'+ic('arrow',22)+'</button></div>'+
+ '<div class="discover-label">Pick topics you like</div><div class="discover-tags">'+cats.map(c=>'<button class="discover-tag '+(selected.has(c)?'on':'')+'" data-a="discover-tag" data-id="'+esc(c)+'" aria-pressed="'+selected.has(c)+'">#'+esc(c)+'</button>').join('')+'</div>'+
+ '<div class="discover-label">Looking for inspiration?</div><div class="discover-feed">'+ideas.map(({it,i})=>'<button class="discover-card" data-a="discover-add" data-i="'+i+'">'+art(it)+'<span class="discover-card-title">'+esc(it.t)+'</span></button>').join('')+'</div></div>';
+}
+
+function syncConfirmTagUI(){
+ const selected=new Set(S.confirmTags||[]),cats=new Set(IDEAS.flatMap(i=>i.g));
+ document.querySelectorAll('#confirm-categories [data-id]').forEach(el=>{const on=selected.has(el.dataset.id);el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))});
+ const box=document.getElementById('confirm-custom-tags');
+ if(box)box.innerHTML=(S.confirmTags||[]).filter(tag=>!cats.has(tag)).map(tag=>'<button class="discover-tag on" data-a="confirm-tag" data-id="'+esc(tag)+'" aria-pressed="true">#'+esc(tag)+' ×</button>').join('');
+}
+function addConfirmTag(value){const tag=String(value||'').trim().toLowerCase().replace(/^#+/,'').replace(/\s+/g,' ');if(!tag)return;S.confirmTags=S.confirmTags||[];if(!S.confirmTags.includes(tag))S.confirmTags.push(tag);syncConfirmTagUI()}
+function missionConfirmUI(){
+ const cats=[...new Set(IDEAS.flatMap(i=>i.g))].sort(),selected=new Set(S.confirmTags||[]);
+ return '<div class="popup-shade"><section class="popup" role="dialog" aria-modal="true" aria-labelledby="mission-confirm-title"><button class="popup-x" data-a="mission-cancel" aria-label="Close">×</button><h2 id="mission-confirm-title">A little more about it</h2><p class="sub">'+esc(S.newTitle||'')+'</p><div class="discover-label">Choose tags</div><div class="discover-tags popup-tags" id="confirm-categories">'+cats.map(c=>'<button class="discover-tag '+(selected.has(c)?'on':'')+'" data-a="confirm-tag" data-id="'+esc(c)+'" aria-pressed="'+selected.has(c)+'">#'+esc(c)+'</button>').join('')+'</div><div class="discover-label">Add your own tags</div><div id="confirm-custom-tags" class="discover-tags popup-tags"></div><input class="reminder-input" type="text" id="confirm-tag-input" placeholder="Type a tag, then press space" aria-label="Add a tag"><label class="reminder-label" for="remind-at">When should I remind you? <span>Optional</span></label><input class="reminder-input" type="datetime-local" id="remind-at"><div class="popup-actions"><button class="ghost" data-a="mission-cancel">Cancel</button><button class="btn" data-a="mission-save">Add mission</button></div></section></div>';
+}
+function missionSuccessUI(){return '<div class="popup-shade"><section class="popup success-popup" role="dialog" aria-modal="true" aria-labelledby="mission-added-title"><div class="success-spark" aria-hidden="true">✦</div><h2 id="mission-added-title">Mission added</h2><p class="sub">'+esc(S.newTitle||'')+' is waiting for you whenever you’re ready.</p><button class="btn" style="width:100%" data-a="mission-success-close">Lovely</button></section></div>'}
+
+function activeWarningUI(){const n=S.missions.filter(m=>m.status==='active').length;return '<div class="popup-shade"><section class="popup" role="dialog" aria-modal="true"><h2>Your curiosity is growing</h2><p class="sub">You have '+n+' active missions. Want to finish or pause one before they become a pile?</p><div class="popup-actions"><button class="ghost" data-a="warning-dismiss">I’ll explore gently</button><button class="btn" data-a="warning-dismiss">Review missions</button></div></section></div>'}
+function viewVault(){
+ const queued=S.missions.filter(m=>m.status==='idea');
+ const art='<div class="discover-art" style="--art-a:#818CF8;--art-b:#C4B5FD"><span class="discover-emoji">✦</span></div>';
+ return '<div class="hrow"><button class="ghost" data-a="hub-back">← Home</button></div><h1>The Vault</h1><p class="sub">Ideas waiting patiently for their moment.</p>'+
+ (queued.length?'<div class="discover-feed">'+queued.map(m=>'<button class="discover-card" data-a="sheet" data-id="'+m.id+'">'+art+'<span class="discover-card-title">'+esc(m.title)+'</span></button>').join('')+'</div>':'<p class="empty">The Vault is quiet. Save an idea whenever something sparks.</p>');
+}
+function viewTools(){
+ return '<div class="hrow"><button class="ghost" data-a="hub-back">← Home</button></div><h1>Your tools</h1><p class="sub">Focus and reset, whether or not you’re on a mission.</p>'+
+ '<section class="tools-clock"><div class="tools-clock-title">Focus timer <span>◷</span></div>'+clockUI(S.toolState,false)+'</section>'+
+ '<section class="thought-card"><h2>Thought parking lot</h2><p class="sub">Drop a thought here and come back when you’re ready.</p><textarea id="tool-thoughts" placeholder="Anything on your mind?">'+esc(S.thoughts||'')+'</textarea></section>';
+}
 function render(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const progressBefore=document.querySelector('.mission-progress i');
  const oldProgressWidth=progressBefore?getComputedStyle(progressBefore).width:null;
- const m=S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]();
+ const m=S.newOpen?viewDiscover():(S.tab==='home'&&S.homePage==='vault'?viewVault():S.tab==='home'&&S.homePage==='tools'?viewTools():(S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]()));
  document.getElementById('main').innerHTML=m;
+ document.body.classList.toggle('discover-mode',S.newOpen);
  if(S.stepUnlocked){
   const row=[...document.querySelectorAll('.step-row')].find(el=>el.querySelector('[data-c]')?.dataset.c===S.stepUnlocked);
   if(row&&!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{transform:'scale(1)'},{transform:'scale(1.02)',offset:.4},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});
@@ -1234,13 +1325,13 @@ function render(){
   const targetWidth=progressAfter.style.width;
   progressAfter.animate([{width:oldProgressWidth},{width:targetWidth}],{duration:800,easing:'cubic-bezier(.22,1,.36,1)'});
  }
- document.getElementById('sheet').innerHTML=(S.newOpen?newSheet():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
+ document.getElementById('sheet').innerHTML=(S.activeWarning?activeWarningUI():'')+(S.confirmOpen?missionConfirmUI():'')+(S.successOpen?missionSuccessUI():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
  if(S.dir){const mn=document.getElementById('main');mn.classList.remove('sl','sr');void mn.offsetWidth;mn.scrollTop=0;mn.classList.add(S.dir>0?'sl':'sr');S.dir=0}
- const om=S.full&&S.openId?find(S.openId):null;if(!om)S.full=false;
+ const om=S.full?(S.openId?find(S.openId):(S.tab==='home'&&S.homePage==='tools'?S.toolState:null)):null;if(!om)S.full=false;
  document.getElementById('full').innerHTML=om?`<div class="fullscr"><div class="ftitle">${esc(om.title)}</div>${clockUI(om,true)}</div>`:'';
  updateNav();
  clearInterval(timerHandle);
- if(S.tab==='active'&&S.openId&&!S.finishId){timerHandle=setInterval(()=>{tickAll()},500)}
+ if((S.tab==='active'&&S.openId&&!S.finishId)||(S.tab==='home'&&S.homePage==='tools')){timerHandle=setInterval(()=>{tickAll()},500)}
  if(S.tab==='trophies')loadPhotos();
  if(S.highlight){const el=document.getElementById('c-'+S.highlight);if(el)el.scrollIntoView({block:'center'})}
  if(S.newOpen){const q=document.getElementById('quick');if(q)q.focus()}
@@ -1269,7 +1360,7 @@ function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e)
  try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch(e){}}
 function pomoCheck(m){const p=pomo(m);if(!p.start)return false;let el=Date.now()-p.start,n=0;if(el<p.rem)return false;
  while(el>=p.rem&&n++<50){el-=p.rem;advance(p)}p.start=Date.now()-el;save(m);beep();return true}
-function tickAll(){const m=find(S.openId);if(!m)return;
+function tickAll(){const m=S.openId?find(S.openId):(S.tab==='home'&&S.homePage==='tools'?S.toolState:null);if(!m)return;
  if(m.clockMode==='pomo'&&pomoCheck(m)){render();return}
  tickFlip(m,'timer');tickFlip(m,'ftimer');
  if(m.clockMode==='pomo'){const p=pomo(m),w=(100*(1-pomoLeft(m)/PH[p.phase].ms))+'%';['pbar','fpbar'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.width=w})}}
@@ -1300,6 +1391,7 @@ function addTag(w){w=String(w).trim().toLowerCase().replace(/^#+/,'');const box=
  const s=document.createElement('span');s.className='tg';s.dataset.t=w;s.textContent='#'+w;s.setAttribute('role','button');s.setAttribute('aria-label','Remove tag '+w);
  box.insertBefore(s,document.getElementById('qtags'))}
 // ---------- nav, explore, settings ----------
+ICONS.arrow='<path d="M5 12h14M13 6l6 6-6 6"/>';
 Object.assign(ICONS,{home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',compass:'<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<polygon points="13 2 4 14 11 14 10 22 20 9 13 9 13 2"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'});
 const ORDER=['home','explore','active','trophies'],SLOT={home:0,explore:1,active:3,trophies:4};let navSlot=null;
 const IDEAS=[{t:'Draw a heart with Python',g:['code']},{t:'Solve a Rubik’s cube',g:['puzzle','skill']},{t:'Pick a practice lock (the legal hobby)',g:['skill','build']},{t:'Make homemade ice cream',g:['kitchen']},{t:'Build a mini wind turbine',g:['build','science','electronics']},{t:'Try astrophotography',g:['photo','science']},{t:'Fold an origami crane',g:['craft']},{t:'Blink an LED with an Arduino',g:['electronics','code']},{t:'Make a paper plane that flies far',g:['build','science']},{t:'Grow crystals at home',g:['science']},{t:'Build a pinhole camera',g:['photo','build']},{t:'Learn to juggle three balls',g:['skill']},{t:'Make a lava lamp from oil and water',g:['science','kitchen']},{t:'Learn Morse code and send a message',g:['language','puzzle']},{t:'Write a tiny game in 50 lines',g:['code']},{t:'Brew a jar of kombucha',g:['kitchen','science']},{t:'Build a sundial and tell the time',g:['build','science']},{t:'Learn 20 words in sign language',g:['language','skill']},{t:'Carve a stamp and print with it',g:['craft']},{t:'Make a pocket-size zine',g:['craft']}];
@@ -1357,9 +1449,9 @@ function roadmapUI(m){const rm=m.roadmap,busy=S.rmBusy===m.id;
 // ---------- actions ----------
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
- const a=t.dataset.a,id=t.dataset.id,m=S.openId?find(S.openId):null;
+ const a=t.dataset.a,id=t.dataset.id,m=S.openId?find(S.openId):(S.tab==='home'&&S.homePage==='tools'?S.toolState:null);
  if(a==='noop')return;
- if(a==='tab'){S.dir=id===S.tab?0:(ORDER.indexOf(id)>ORDER.indexOf(S.tab)?1:-1);S.tab=id;S.openId=null;S.trophyId=null;S.finishId=null;S.highlight=null;S.newOpen=false;S.sheetId=null}
+ if(a==='tab'){S.dir=id===S.tab?0:(ORDER.indexOf(id)>ORDER.indexOf(S.tab)?1:-1);S.tab=id;S.homePage=null;S.openId=null;S.trophyId=null;S.finishId=null;S.highlight=null;S.newOpen=false;S.sheetId=null;S.activeWarning=id==='active'&&S.missions.filter(m=>m.status==='active').length>3}
  else if(a==='add'){const el=document.getElementById('quick'),v=el.value.trim();if(!v)return;
   const pend=document.getElementById('qtags').value;if(pend.trim())addTag(pend);const tg=[...document.querySelectorAll('#tagbox .tg')].map(c=>c.dataset.t);const est=parseInt(document.getElementById('qmin').value)||null;
   const n={id:uid(),title:v,status:'idea',tags:tg,est,desc:(document.getElementById('qdesc')||{}).value||'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null};
@@ -1367,6 +1459,12 @@ document.addEventListener('click',async e=>{
  else if(a==='del'){await dbDel('missions',id);await load();S.sheetId=null;S.confirmDel=null}
  else if(a==='start'){const x=find(id);x.status='active';x.startedAt=Date.now();await save(x);S.tab='active';S.openId=id;S.sheetId=null}
  else if(a==='open')S.openId=id;
+ else if(a==='go-vault'){S.tab='home';S.homePage='vault'}
+ else if(a==='go-tools'){S.tab='home';S.homePage='tools'}
+ else if(a==='go-active'){S.tab='active';S.homePage=null;S.activeWarning=S.missions.filter(m=>m.status==='active').length>3}
+ else if(a==='go-trophies'){S.tab='trophies';S.homePage=null}
+ else if(a==='hub-back'){S.tab='home';S.homePage=null}
+ else if(a==='warning-dismiss')S.activeWarning=false;
  else if(a==='close')S.openId=null;
  else if(a==='timer'){if(m.timerStart){m.timerMs+=Date.now()-m.timerStart;m.timerStart=null}else m.timerStart=Date.now();await save(m)}
  else if(a==='reset'){m.timerMs=0;m.timerStart=null;await save(m)}
@@ -1404,7 +1502,15 @@ document.addEventListener('click',async e=>{
   m.roadmap={at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
   S.rmBusy=null}
  else if(a==='tagf')S.tag=S.tag===id?null:id;
- else if(a==='newopen')S.newOpen=true;
+ else if(a==='newopen'){S.newOpen=true;S.newTitle='';S.newTags=[]}
+ else if(a==='discover-close'){S.newOpen=false;S.newTitle='';S.newTags=[]}
+ else if(a==='discover-tag'){const tag=t.dataset.id;S.newTags=S.newTags||[];S.newTags=S.newTags.includes(tag)?S.newTags.filter(x=>x!==tag):[...S.newTags,tag]}
+ else if(a==='discover-create'){if((S.newTitle||'').trim()){S.confirmTags=[...(S.newTags||[])];S.confirmOpen=true}}
+ else if(a==='confirm-tag'){const tag=t.dataset.id;S.confirmTags=S.confirmTags||[];S.confirmTags=S.confirmTags.includes(tag)?S.confirmTags.filter(x=>x!==tag):[...S.confirmTags,tag];syncConfirmTagUI();return}
+ else if(a==='mission-cancel'){S.confirmOpen=false}
+ else if(a==='mission-save'){const title=(S.newTitle||'').trim();if(title){const input=document.getElementById('remind-at'),remindAt=input&&input.value?new Date(input.value).getTime():null;await save({id:uid(),title,status:'idea',tags:[...(S.confirmTags||[])],remindAt:Number.isFinite(remindAt)?remindAt:null,est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load();S.newOpen=false;S.confirmOpen=false;S.successOpen=true;S.newTags=[...(S.confirmTags||[])]}}
+ else if(a==='mission-success-close'){S.successOpen=false;S.newTitle='';S.newTags=[];S.confirmTags=[]}
+ else if(a==='discover-add'){const it=IDEAS[+t.dataset.i];if(it&&!S.missions.some(x=>x.title.toLowerCase()===it.t.toLowerCase())){await save({id:uid(),title:it.t,status:'idea',tags:[...it.g],est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load();S.newOpen=false;S.newTitle='';S.newTags=[]}}
  else if(a==='sheet'){S.sheetId=id;S.confirmDel=null}
  else if(a==='sheetclose'){S.newOpen=false;S.sheetId=null;S.confirmDel=null;S.settings=false;S.editId=null}
  else if(a==='edit'){S.editId=id;S.sheetId=null;S.confirmDel=null}
@@ -1426,11 +1532,14 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const i=e.target.id;if(i==='quick')document.querySelector('[data-a=add]').click();if(i==='step')document.querySelector('[data-a=addstep]').click();if(i==='mat')document.querySelector('[data-a=addmat]').click();if(i==='lnk')document.querySelector('[data-a=addlink]').click()}});
 document.addEventListener('input',e=>{
  const fid=e.target.id;
+ if(fid==='discover-title'){S.newTitle=e.target.value;const b=document.getElementById('discover-submit');if(b)b.hidden=!S.newTitle.trim();return}
+ if(fid==='tool-thoughts'){S.thoughts=e.target.value;try{localStorage.setItem('curiosity-thoughts',S.thoughts)}catch(x){}return}
+ if(fid==='confirm-tag-input'){const el=e.target,v=el.value;if(v.includes(' ')||v.includes(',')){const parts=v.split(/[ ,]+/),rest=/[ ,]$/.test(v)?'':parts.pop();parts.forEach(addConfirmTag);el.value=rest}return}
  if(fid==='pname'){S.name=e.target.value.trim()||'nerd';try{localStorage.setItem('cm-name',S.name)}catch(x){}return}
  if(fid==='xq'||fid==='tq'){S[fid==='xq'?'q':'tq']=e.target.value;render();const n=document.getElementById(fid);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
  if(e.target.id==='qtags'){const el=e.target,v=el.value;if(/[\s,]/.test(v)){const parts=v.split(/[\s,]+/);const rest=/[\s,]$/.test(v)?'':parts.pop();parts.forEach(addTag);el.value=rest}return}
  if(e.target.id==='notes'&&S.openId){const m=find(S.openId);if(m){m.notes=e.target.value;save(m)}}});
-document.addEventListener('keydown',e=>{if(e.target.id!=='qtags')return;
+document.addEventListener('keydown',e=>{if(e.target.id==='confirm-tag-input'&&e.key==='Enter'){e.preventDefault();addConfirmTag(e.target.value);e.target.value='';return}if(e.target.id!=='qtags')return;
  if(e.key==='Enter'){e.preventDefault();addTag(e.target.value);e.target.value=''}
  if(e.key==='Backspace'&&!e.target.value){const l=[...document.querySelectorAll('#tagbox .tg')].pop();if(l)l.remove()}});
 document.addEventListener('click',e=>{const c=e.target.closest('.tg');if(c)c.remove()});
