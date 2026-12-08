@@ -1507,7 +1507,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'){const i=e.target.id;
 document.addEventListener('input',e=>{
  const fid=e.target.id;
  if(fid==='discover-title'){S.newTitle=e.target.value;const b=document.getElementById('discover-submit');if(b)b.hidden=!S.newTitle.trim();return}
- if(fid==='confirm-tag-input'){const el=e.target,v=el.value;if(/[\\s,]/.test(v)){const parts=v.split(/[\\s,]+/),rest=/[\\s,]$/.test(v)?'':parts.pop();parts.forEach(addConfirmTag);el.value=rest}return}
+ if(fid==='confirm-tag-input'){const el=e.target,v=el.value;if(v.includes(' ')||v.includes(',')){const parts=v.split(/[ ,]+/),rest=/[ ,]$/.test(v)?'':parts.pop();parts.forEach(addConfirmTag);el.value=rest}return}
  if(fid==='pname'){S.name=e.target.value.trim()||'nerd';try{localStorage.setItem('cm-name',S.name)}catch(x){}return}
  if(fid==='xq'||fid==='tq'){S[fid==='xq'?'q':'tq']=e.target.value;render();const n=document.getElementById(fid);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
  if(e.target.id==='qtags'){const el=e.target,v=el.value;if(/[\s,]/.test(v)){const parts=v.split(/[\s,]+/);const rest=/[\s,]$/.test(v)?'':parts.pop();parts.forEach(addTag);el.value=rest}return}
