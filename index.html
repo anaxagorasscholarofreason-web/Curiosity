@@ -1036,6 +1036,32 @@
             z-index: 10
         }
         
+
+        body.discover-mode { max-width:none }
+        body.discover-mode #main { width:min(100%,760px); margin:0 auto; padding:18px 18px 32px }
+        body.discover-mode #nav { display:none }
+        .discover-page { min-height:calc(100dvh - 50px); display:flex; flex-direction:column }
+        .discover-top { display:flex; align-items:center; gap:10px; margin-bottom:18px }
+        .discover-top .ghost { padding-left:0 }
+        .discover-prompt { position:relative; margin-bottom:16px }
+        .discover-prompt input { padding:17px 58px 17px 16px; min-height:60px; border:1px solid var(--line); box-shadow:0 5px 22px rgba(15,23,42,.07) }
+        .discover-submit { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:42px; height:42px; display:grid; place-items:center; background:var(--signal); color:var(--on-primary); border-radius:50% }
+        .discover-submit[hidden] { display:none }
+        .discover-label { margin:16px 0 8px; font-size:.92rem; font-weight:700 }
+        .discover-tags { display:flex; gap:8px; overflow-x:auto; padding:2px 1px 8px; scrollbar-width:none }
+        .discover-tags::-webkit-scrollbar { display:none }
+        .discover-tag { flex:none; padding:8px 13px; border:1px solid var(--line); border-radius:99px; color:var(--chalk); background:color-mix(in srgb,var(--secondary) 20%,transparent); opacity:.72; transition:background .18s,opacity .18s,color .18s }
+        .discover-tag.on { opacity:1; background:var(--secondary); color:#0F172A; border-color:transparent }
+        .discover-feed { display:grid; grid-template-columns:1fr; gap:12px; padding-bottom:26px }
+        .discover-card { padding:0; overflow:hidden; display:block; text-align:left; background:var(--ink2); color:var(--chalk); border:1px solid var(--line); border-radius:18px; box-shadow:0 5px 18px rgba(15,23,42,.07); transition:transform .16s,box-shadow .16s }
+        .discover-card:active { transform:scale(.985) }
+        .discover-art { height:138px; display:grid; place-items:center; font-size:3.5rem; background:linear-gradient(135deg,var(--art-a),var(--art-b)); position:relative; overflow:hidden }
+        .discover-art::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.42),transparent 34%),linear-gradient(0deg,rgba(15,23,42,.12),transparent 60%) }
+        .discover-emoji { filter:drop-shadow(0 8px 8px rgba(15,23,42,.18)); z-index:1 }
+        .discover-card-title { display:block; padding:12px 14px 14px; font-weight:700; line-height:1.3 }
+        @media (min-width:620px) { .discover-feed { grid-template-columns:1fr 1fr } .discover-art { height:160px } }
+        @media (prefers-reduced-motion:reduce) { .discover-tag,.discover-card { transition:none } }
+        
         .sheet {
             width: 100%;
             max-width: 520px;
@@ -1109,6 +1135,8 @@
             tag: null,
             highlight: null,
             newOpen: false,
+            newTitle: '',
+            newTags: [],
             sheetId: null,
             confirmDel: null,
             full: false,
@@ -1218,12 +1246,25 @@ function viewTrophy(m){
 
 // ---------- render ----------
 const urls=[];
+function viewDiscover(){
+ const cats=[...new Set(IDEAS.flatMap(i=>i.g))].sort();
+ const selected=new Set(S.newTags||[]);
+ const ideas=IDEAS.map((it,i)=>({it,i})).filter(({it})=>!selected.size||it.g.some(g=>selected.has(g)));
+ const palettes={code:['#818CF8','#C4B5FD','💻'],puzzle:['#FBBF24','#FDE68A','🧩'],skill:['#34D399','#A7F3D0','✨'],build:['#FB923C','#FED7AA','🛠️'],kitchen:['#F472B6','#FBCFE8','🍓'],science:['#38BDF8','#BAE6FD','🔭'],electronics:['#2DD4BF','#99F6E4','⚡'],photo:['#A78BFA','#DDD6FE','📷'],craft:['#FB7185','#FECDD3','🎨'],language:['#60A5FA','#BFDBFE','🗣️']};
+ const art=it=>{const p=palettes[it.g[0]]||['#818CF8','#C4B5FD','✨'];return '<div class="discover-art" style="--art-a:'+p[0]+';--art-b:'+p[1]+'"><span class="discover-emoji">'+p[2]+'</span></div>'};
+ return '<div class="discover-page"><div class="discover-top"><button class="ghost" data-a="discover-close" aria-label="Back">← Back</button><h1>New mission</h1></div>'+
+ '<div class="discover-prompt"><input type="text" id="discover-title" value="'+esc(S.newTitle||'')+'" placeholder="What do you want to learn?" aria-label="What do you want to learn?" maxlength="100"><button class="discover-submit" id="discover-submit" data-a="discover-create" aria-label="Create mission" '+(S.newTitle&&S.newTitle.trim()?'':'hidden')+'>'+ic('arrow',22)+'</button></div>'+
+ '<div class="discover-label">Pick topics you like</div><div class="discover-tags">'+cats.map(c=>'<button class="discover-tag '+(selected.has(c)?'on':'')+'" data-a="discover-tag" data-id="'+esc(c)+'" aria-pressed="'+selected.has(c)+'">#'+esc(c)+'</button>').join('')+'</div>'+
+ '<div class="discover-label">Looking for inspiration?</div><div class="discover-feed">'+ideas.map(({it,i})=>'<button class="discover-card" data-a="discover-add" data-i="'+i+'">'+art(it)+'<span class="discover-card-title">'+esc(it.t)+'</span></button>').join('')+'</div></div>';
+}
+
 function render(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const progressBefore=document.querySelector('.mission-progress i');
  const oldProgressWidth=progressBefore?getComputedStyle(progressBefore).width:null;
- const m=S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]();
+ const m=S.newOpen?viewDiscover():(S.finishId?viewFinish(find(S.finishId)):({home:viewHome,explore:viewExplore,active:viewActive,trophies:viewTrophies})[S.tab]());
  document.getElementById('main').innerHTML=m;
+ document.body.classList.toggle('discover-mode',S.newOpen);
  if(S.stepUnlocked){
   const row=[...document.querySelectorAll('.step-row')].find(el=>el.querySelector('[data-c]')?.dataset.c===S.stepUnlocked);
   if(row&&!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{transform:'scale(1)'},{transform:'scale(1.02)',offset:.4},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});
@@ -1234,7 +1275,7 @@ function render(){
   const targetWidth=progressAfter.style.width;
   progressAfter.animate([{width:oldProgressWidth},{width:targetWidth}],{duration:800,easing:'cubic-bezier(.22,1,.36,1)'});
  }
- document.getElementById('sheet').innerHTML=(S.newOpen?newSheet():'')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
+ document.getElementById('sheet').innerHTML=('')+(S.sheetId&&find(S.sheetId)?detailSheet(find(S.sheetId)):'')+(S.settings?settingsSheet():'')+(S.editId&&find(S.editId)?editSheet(find(S.editId)):'');
  if(S.dir){const mn=document.getElementById('main');mn.classList.remove('sl','sr');void mn.offsetWidth;mn.scrollTop=0;mn.classList.add(S.dir>0?'sl':'sr');S.dir=0}
  const om=S.full&&S.openId?find(S.openId):null;if(!om)S.full=false;
  document.getElementById('full').innerHTML=om?`<div class="fullscr"><div class="ftitle">${esc(om.title)}</div>${clockUI(om,true)}</div>`:'';
@@ -1300,6 +1341,7 @@ function addTag(w){w=String(w).trim().toLowerCase().replace(/^#+/,'');const box=
  const s=document.createElement('span');s.className='tg';s.dataset.t=w;s.textContent='#'+w;s.setAttribute('role','button');s.setAttribute('aria-label','Remove tag '+w);
  box.insertBefore(s,document.getElementById('qtags'))}
 // ---------- nav, explore, settings ----------
+ICONS.arrow='<path d="M5 12h14M13 6l6 6-6 6"/>';
 Object.assign(ICONS,{home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',compass:'<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<polygon points="13 2 4 14 11 14 10 22 20 9 13 9 13 2"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'});
 const ORDER=['home','explore','active','trophies'],SLOT={home:0,explore:1,active:3,trophies:4};let navSlot=null;
 const IDEAS=[{t:'Draw a heart with Python',g:['code']},{t:'Solve a Rubik’s cube',g:['puzzle','skill']},{t:'Pick a practice lock (the legal hobby)',g:['skill','build']},{t:'Make homemade ice cream',g:['kitchen']},{t:'Build a mini wind turbine',g:['build','science','electronics']},{t:'Try astrophotography',g:['photo','science']},{t:'Fold an origami crane',g:['craft']},{t:'Blink an LED with an Arduino',g:['electronics','code']},{t:'Make a paper plane that flies far',g:['build','science']},{t:'Grow crystals at home',g:['science']},{t:'Build a pinhole camera',g:['photo','build']},{t:'Learn to juggle three balls',g:['skill']},{t:'Make a lava lamp from oil and water',g:['science','kitchen']},{t:'Learn Morse code and send a message',g:['language','puzzle']},{t:'Write a tiny game in 50 lines',g:['code']},{t:'Brew a jar of kombucha',g:['kitchen','science']},{t:'Build a sundial and tell the time',g:['build','science']},{t:'Learn 20 words in sign language',g:['language','skill']},{t:'Carve a stamp and print with it',g:['craft']},{t:'Make a pocket-size zine',g:['craft']}];
@@ -1404,7 +1446,11 @@ document.addEventListener('click',async e=>{
   m.roadmap={at:Date.now()};await save(m)}catch(e){S.rmErr=e.message||'Something went wrong';S.rmErrId=m.id}
   S.rmBusy=null}
  else if(a==='tagf')S.tag=S.tag===id?null:id;
- else if(a==='newopen')S.newOpen=true;
+ else if(a==='newopen'){S.newOpen=true;S.newTitle='';S.newTags=[]}
+ else if(a==='discover-close'){S.newOpen=false;S.newTitle='';S.newTags=[]}
+ else if(a==='discover-tag'){const tag=t.dataset.id;S.newTags=S.newTags||[];S.newTags=S.newTags.includes(tag)?S.newTags.filter(x=>x!==tag):[...S.newTags,tag]}
+ else if(a==='discover-create'){const title=(S.newTitle||'').trim();if(title){await save({id:uid(),title,status:'idea',tags:[...(S.newTags||[])],est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load();S.newOpen=false;S.newTitle='';S.newTags=[]}}
+ else if(a==='discover-add'){const it=IDEAS[+t.dataset.i];if(it&&!S.missions.some(x=>x.title.toLowerCase()===it.t.toLowerCase())){await save({id:uid(),title:it.t,status:'idea',tags:[...it.g],est:null,desc:'',materials:[],links:[],createdAt:Date.now(),startedAt:null,completedAt:null,checklist:[],notes:'',reflection:'',timerMs:0,timerStart:null});await load();S.newOpen=false;S.newTitle='';S.newTags=[]}}
  else if(a==='sheet'){S.sheetId=id;S.confirmDel=null}
  else if(a==='sheetclose'){S.newOpen=false;S.sheetId=null;S.confirmDel=null;S.settings=false;S.editId=null}
  else if(a==='edit'){S.editId=id;S.sheetId=null;S.confirmDel=null}
@@ -1426,6 +1472,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const i=e.target.id;if(i==='quick')document.querySelector('[data-a=add]').click();if(i==='step')document.querySelector('[data-a=addstep]').click();if(i==='mat')document.querySelector('[data-a=addmat]').click();if(i==='lnk')document.querySelector('[data-a=addlink]').click()}});
 document.addEventListener('input',e=>{
  const fid=e.target.id;
+ if(fid==='discover-title'){S.newTitle=e.target.value;const b=document.getElementById('discover-submit');if(b)b.hidden=!S.newTitle.trim();return}
  if(fid==='pname'){S.name=e.target.value.trim()||'nerd';try{localStorage.setItem('cm-name',S.name)}catch(x){}return}
  if(fid==='xq'||fid==='tq'){S[fid==='xq'?'q':'tq']=e.target.value;render();const n=document.getElementById(fid);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
  if(e.target.id==='qtags'){const el=e.target,v=el.value;if(/[\s,]/.test(v)){const parts=v.split(/[\s,]+/);const rest=/[\s,]$/.test(v)?'':parts.pop();parts.forEach(addTag);el.value=rest}return}
